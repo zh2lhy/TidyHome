@@ -116,7 +116,7 @@ public final class MainActivity extends Activity {
 
     private final Runnable searchRender = new Runnable() {
         @Override public void run() {
-            render(true);
+            render(false);
         }
     };
 
@@ -128,6 +128,7 @@ public final class MainActivity extends Activity {
 
     private final BroadcastReceiver packageReceiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
+            icons.evictAll();
             handler.removeCallbacks(packageRender);
             handler.postDelayed(packageRender, PACKAGE_RELOAD_DELAY_MS);
         }
@@ -160,6 +161,11 @@ public final class MainActivity extends Activity {
         handler.removeCallbacks(searchRender);
     }
 
+    @Override public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level >= TRIM_MEMORY_RUNNING_LOW) icons.evictAll();
+    }
+
     @Override protected void onDestroy() {
         super.onDestroy();
         handler.removeCallbacksAndMessages(null);
@@ -178,7 +184,7 @@ public final class MainActivity extends Activity {
             selected = ALL;
             search.setText("");
             hideKeyboard();
-            render(true);
+            render(false);
             return;
         }
         // A home screen must not finish on back; stay put instead of exiting.
@@ -357,7 +363,7 @@ public final class MainActivity extends Activity {
         chip.setBackground(rounded(active ? palette.accent : palette.card, 16));
         chip.setOnClickListener(v -> {
             selected = category;
-            render(true);
+            render(false);
         });
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(62), dp(32));
         params.rightMargin = dp(8);
@@ -552,12 +558,17 @@ public final class MainActivity extends Activity {
             }
             final List<AppEntry> result = loaded;
             final String errorMessage = failure;
+            final boolean keepOld = result.isEmpty() && failure != null;
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
+                loading = false;
+                if (keepOld && !apps.isEmpty()) {
+                    Toast.makeText(this, "刷新应用列表失败，先保留原来的", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 apps.clear();
                 apps.addAll(result);
-                loading = false;
-                render(true);
+                render(false);
                 if (errorMessage != null) {
                     Toast.makeText(this, "读取应用失败：" + errorMessage, Toast.LENGTH_LONG).show();
                 }
