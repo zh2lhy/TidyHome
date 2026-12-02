@@ -1,7 +1,7 @@
 param(
     [switch]$RunTests,
-    [string]$VersionName = '1.1',
-    [int]$VersionCode = 2
+    [string]$VersionName = '1.2',
+    [int]$VersionCode = 3
 )
 
 # aapt2 cannot open absolute paths that contain non-ASCII characters, so every
