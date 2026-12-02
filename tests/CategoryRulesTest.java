@@ -19,6 +19,12 @@ public final class CategoryRulesTest {
         expect("工具", "com.google.android.apps.maps", "Maps", 6);
         expect("其他", "example.unknown", "Unknown", -1);
         expect("其他", null, null, -1);
+        // Short-token accidents must not fire: "threads" contains "read".
+        expect("其他", "com.example.threads", "Threads", -1);
+        expect("工具", "com.alibaba.android.rimet", "钉钉", -1);
+        expect("影音", "com.ss.android.ugc.aweme", "抖音", -1);
+        expect("学习", "com.zhihu.android", "知乎", -1);
+        expect("工具", "com.eg.android.AlipayGphone", "支付宝", -1);
         if (CategoryRules.isValid("不存在")) throw new AssertionError("invalid category accepted");
         if (!CategoryRules.isValid("工具")) throw new AssertionError("valid category rejected");
         System.out.println("CategoryRulesTest: " + checks + " checks passed");
